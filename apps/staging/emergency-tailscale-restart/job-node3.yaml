@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: restart-tailscaled-node3
+  namespace: kube-system
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      nodeName: homelab-hpg2-node3
+      hostPID: true
+      restartPolicy: Never
+      tolerations:
+        - operator: Exists
+      containers:
+        - name: restart-tailscaled
+          image: justincormack/nsenter1
+          securityContext:
+            privileged: true
+          args: ["systemctl", "restart", "tailscaled"]
